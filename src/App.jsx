@@ -20,6 +20,18 @@ const rewardReasonLabels = {
   gem_recommendation: 'Gem recommendation',
 };
 
+function BadgeGlyph({ type }) {
+  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  return <svg viewBox="0 0 48 48" aria-hidden="true" {...common}>
+    {type === 'first-signal' && <><path d="M24 7v34M7 24h34"/><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="4"/></>}
+    {type === 'night-scout' && <><path d="M31 7a17 17 0 1 0 10 27A18 18 0 0 1 31 7Z"/><path d="m22 17 2-5 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></>}
+    {type === 'event-architect' && <><path d="M10 40V9h18v31M7 40h34M15 16h8M15 23h8M15 30h8"/><path d="M28 11h11l-4 5 4 5H28"/></>}
+    {type === 'crowd-signal' && <><circle cx="24" cy="24" r="4"/><path d="M15 15a13 13 0 0 0 0 18M33 15a13 13 0 0 1 0 18M9 9a21 21 0 0 0 0 30M39 9a21 21 0 0 1 0 30"/></>}
+    {type === 'city-pulse' && <><path d="M6 40V22h9v18M17 40V12h10v28M29 40V19h7v21M38 40V27h5v13M4 40h40"/><path d="m25 8-5 10h6l-3 9 9-13h-6l3-6Z"/></>}
+    {type === 'underground-icon' && <><path d="m7 18 8-8 9 6 9-6 8 8-4 21H11L7 18Z"/><path d="M15 25c5-6 13-6 18 0-5 6-13 6-18 0Z"/><circle cx="24" cy="25" r="3"/></>}
+  </svg>;
+}
+
 const formatLocalTime = (value) => {
   if (!value) return '';
   const [hours, minutes] = String(value).slice(0, 5).split(':').map(Number);
@@ -793,7 +805,7 @@ function App() {
               {rewardBadgeCatalog.map((badge) => {
                 const unlocked = !!rewardProfile?.badges?.find(item => item.id === badge.id)?.unlocked;
                 return <article className={'rewards-badge-card ' + (unlocked ? 'unlocked' : 'locked')} key={badge.id}>
-                  <div className="rewards-badge-emblem"><span>{badge.symbol}</span><i>{unlocked ? 'VZ' : '—'}</i></div>
+                  <div className="rewards-badge-emblem"><BadgeGlyph type={badge.id} /><i>{unlocked ? 'VZ' : '—'}</i></div>
                   <div className="rewards-badge-copy"><span className="rewards-rarity">{badge.rarity} / {unlocked ? 'UNLOCKED' : 'LOCKED'}</span><h3>{badge.name}</h3><p>{badge.subtitle}</p><small>{badge.requirement}</small></div>
                 </article>;
               })}
