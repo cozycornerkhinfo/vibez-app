@@ -90,6 +90,10 @@ function App() {
   const [rewardsLoading, setRewardsLoading] = useState(false);
   const [rewardsError, setRewardsError] = useState('');
   const [badgeUnlockNotice, setBadgeUnlockNotice] = useState(null);
+  const [leaderboard, setLeaderboard] = useState(null);
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [leaderboardError, setLeaderboardError] = useState('');
+  const [leaderboardCity, setLeaderboardCity] = useState('Phnom Penh');
   const previousUnlockedBadges = useRef(null);
   const [adminEvents, setAdminEvents] = useState([]);
   const [adminLoading, setAdminLoading] = useState(false);
@@ -164,6 +168,16 @@ function App() {
     } finally {
       setRewardsLoading(false);
     }
+  };
+  const loadLeaderboard = async () => {
+    setLeaderboardLoading(true); setLeaderboardError('');
+    try {
+      const response = await fetch('https://ofxuiupsnvgnzammngeg.supabase.co/functions/v1/vibez-leaderboard');
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || 'Could not load the leaderboard.');
+      setLeaderboard(result);
+    } catch (error) { setLeaderboardError(error.message || 'Could not load the leaderboard.'); }
+    finally { setLeaderboardLoading(false); }
   };
   const refreshMyVouchers = async () => {
     if (!telegramInitData || telegramStatus !== 'connected') return;
@@ -661,8 +675,8 @@ function App() {
           <span className="brand-name">VIBEZ</span>
         </a>
         <nav className={mobileMenu ? 'nav-links open' : 'nav-links'}>
-          {['Discover', 'Events', 'Community', 'Saved', 'My Vouchers', 'My VIBEZ', ...(isVibezAdmin ? ['Admin'] : [])].map((tab) => (
-            <button key={tab} className={activeTab === tab ? 'nav-link active' : 'nav-link'} onClick={() => { setActiveTab(tab); setMobileMenu(false); if (tab === 'Admin') { loadAdminEvents(); loadAdminGems(); } if (tab === 'My VIBEZ') loadRewards(); }}>
+          {['Discover', 'Events', 'Community', 'Saved', 'My Vouchers', 'Leaderboard', 'My VIBEZ', ...(isVibezAdmin ? ['Admin'] : [])].map((tab) => (
+            <button key={tab} className={activeTab === tab ? 'nav-link active' : 'nav-link'} onClick={() => { setActiveTab(tab); setMobileMenu(false); if (tab === 'Admin') { loadAdminEvents(); loadAdminGems(); } if (tab === 'My VIBEZ') loadRewards(); if (tab === 'Leaderboard') loadLeaderboard(); }}>
               {tab}{tab === 'Saved' && saved.length > 0 && <span className="saved-count">{saved.length}</span>}{tab === 'My Vouchers' && myVouchers.length > 0 && <span className="saved-count">{myVouchers.length}</span>}
             </button>
           ))}
@@ -788,6 +802,33 @@ function App() {
               <div className="admin-gem-actions"><button type="button" className="admin-gem-edit-btn" onClick={() => startEditGem(gem)}>Edit</button><button type="button" className="admin-delete-btn" onClick={() => deleteAdminGem(gem)}>Delete</button></div>
             </article>)}
           </div>
+        </section>}
+        {activeTab === 'Leaderboard' && <section className="vibez-leaderboard-panel">
+          <div className="leaderboard-topline"><span>VZ / CITY INTELLIGENCE</span><span>LIVE CITY SIGNAL</span></div>
+          <div className="leaderboard-hero">
+            <div><div className="eyebrow rewards-eyebrow"><span className="eyebrow-dot" /> THE CITY IS KEEPING SCORE</div><h1>CITY<br /><span>WARS.</span></h1><p>Two cities. One underground. Who moves the scene?</p></div>
+            <div className="leaderboard-stamp"><span>VZ</span><small>PHNOM PENH<br />VS<br />YANGON</small></div>
+          </div>
+          <div className="city-battle-card">
+            <div className="city-battle-heading"><span>01 / CITY VS CITY</span><b>{leaderboard?.leader ? leaderboard.leader.toUpperCase() + ' LEADS' : 'THE SIGNAL IS BUILDING'}</b></div>
+            <div className="city-battle-score">
+              {(leaderboard?.battle || [{city:'Phnom Penh',points:0,explorers:0},{city:'Yangon',points:0,explorers:0}]).map((city, index) => <div className={'city-score city-score-' + index} key={city.city}><span>{index === 0 ? 'PP' : 'YGN'}</span><strong>{Number(city.points || 0).toLocaleString()}</strong><small>{city.city.toUpperCase()} · {city.explorers} EXPLORERS</small></div>)}
+            </div>
+            <div className="city-battle-track"><span style={{width: (() => { const b=leaderboard?.battle || []; const total=b.reduce((s,x)=>s+Number(x.points||0),0); return total ? (Number(b[0]?.points||0)/total*100)+'%' : '50%'; })()}} /></div>
+            <div className="city-battle-foot"><span>PHNOM PENH</span><span>YANGON</span></div>
+          </div>
+          <div className="leaderboard-rank-heading"><div><span>02 / THE FIELD RANKINGS</span><h2>Top explorers.</h2><p>Reputation earned through real contributions.</p></div><span className="leaderboard-live">● UPDATED LIVE</span></div>
+          <div className="leaderboard-city-tabs">{['Phnom Penh','Yangon'].map(city => <button key={city} className={leaderboardCity===city?'active':''} onClick={()=>setLeaderboardCity(city)}>{city==='Phnom Penh'?'PP / PHNOM PENH':'YGN / YANGON'}</button>)}</div>
+          {leaderboardLoading && <p className="leaderboard-feedback">TUNING INTO THE CITY SIGNAL…</p>}
+          {leaderboardError && <p className="leaderboard-feedback">{leaderboardError} <button type="button" onClick={loadLeaderboard}>RETRY</button></p>}
+          <div className="leaderboard-list">
+            {(leaderboard?.rankings?.[leaderboardCity] || []).length===0 && !leaderboardLoading && <div className="leaderboard-empty">NO SIGNALS FOUND YET.<small>Be the first explorer to put this city on the map.</small></div>}
+            {(leaderboard?.rankings?.[leaderboardCity] || []).map((member,index)=><article className={'leaderboard-member '+(index===0?'leaderboard-first':'')} key={member.rank+'-'+member.name}>
+              <span className="leaderboard-rank">{String(member.rank).padStart(2,'0')}</span><span className="leaderboard-avatar">{member.name.slice(0,1).toUpperCase()}</span><div className="leaderboard-member-name"><strong>{member.name}</strong><small>{index===0?'THE SIGNAL LEADER':index<3?'TOP EXPLORER':'CITY CONTRIBUTOR'}</small></div><b>{member.points.toLocaleString()} <small>PTS</small></b>
+            </article>)}
+          </div>
+          <div className="leaderboard-note">POINTS ARE EARNED FROM APPROVED EVENTS, HIDDEN GEMS & UNIQUE RECOMMENDATIONS. NO SHORTCUTS.</div>
+          <button className="leaderboard-refresh" type="button" onClick={loadLeaderboard}>↻ REFRESH CITY SIGNAL</button>
         </section>}
         {activeTab === 'My VIBEZ' && <section className="vibez-rewards-panel">
                     <div className="rewards-topline"><span>VZ / MEMBER ARCHIVE</span><span>PHNOM PENH · YANGON</span></div>
