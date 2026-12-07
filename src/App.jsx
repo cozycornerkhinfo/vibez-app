@@ -680,6 +680,11 @@ function App() {
               {tab}{tab === 'Saved' && saved.length > 0 && <span className="saved-count">{saved.length}</span>}{tab === 'My Vouchers' && myVouchers.length > 0 && <span className="saved-count">{myVouchers.length}</span>}
             </button>
           ))}
+          <div className="mobile-nav-account">
+            {(telegramUser || emailUser) && <div className="mobile-nav-identity">SIGNED IN AS<br /><strong>{telegramUser?.first_name || emailUser?.email || 'VIBEZ Explorer'}</strong></div>}
+            {emailUser && telegramStatus !== 'connected' && <button type="button" className="mobile-nav-signout" onClick={signOutEmail}>Sign out</button>}
+            {!telegramUser && !emailUser && <button type="button" className="mobile-nav-signin" onClick={() => { setOpenFormAfterEmailLogin(false); setEmailAuthStep('email'); setEmailAuthError(''); setEmailAuthMessage(''); setShowEmailAuth(true); setMobileMenu(false); }}>Sign in</button>}
+          </div>
         </nav>
         <div className="top-actions">
           {telegramStatus === 'connected' && telegramUser && <span className="telegram-user">👤 {telegramUser.first_name}{telegramUser.username ? ' @' + telegramUser.username : ''}</span>}
