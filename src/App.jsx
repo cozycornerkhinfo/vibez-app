@@ -676,7 +676,7 @@ function App() {
         </a>
         <nav className={mobileMenu ? 'nav-links open' : 'nav-links'}>
           {['Discover', 'Events', 'Community', 'Saved', 'My Vouchers', 'Leaderboard', 'My VIBEZ', ...(isVibezAdmin ? ['Admin'] : [])].map((tab) => (
-            <button key={tab} className={activeTab === tab ? 'nav-link active' : 'nav-link'} onClick={() => { setActiveTab(tab); setMobileMenu(false); if (tab === 'Admin') { loadAdminEvents(); loadAdminGems(); } if (tab === 'My VIBEZ') loadRewards(); if (tab === 'Leaderboard') loadLeaderboard(); }}>
+            <button key={tab} className={activeTab === tab ? 'nav-link active' : 'nav-link'} onClick={() => { setActiveTab(tab); setMobileMenu(false); if (tab === 'Admin') { loadAdminEvents(); loadAdminGems(); } if (tab === 'My VIBEZ') loadRewards(); if (tab === 'Leaderboard') { loadLeaderboard(); if (telegramUser || emailUser) loadRewards(); } }}>
               {tab}{tab === 'Saved' && saved.length > 0 && <span className="saved-count">{saved.length}</span>}{tab === 'My Vouchers' && myVouchers.length > 0 && <span className="saved-count">{myVouchers.length}</span>}
             </button>
           ))}
@@ -817,6 +817,10 @@ function App() {
             <div className="city-battle-track"><span style={{width: (() => { const b=leaderboard?.battle || []; const total=b.reduce((s,x)=>s+Number(x.points||0),0); return total ? (Number(b[0]?.points||0)/total*100)+'%' : '50%'; })()}} /></div>
             <div className="city-battle-foot"><span>PHNOM PENH</span><span>YANGON</span></div>
           </div>
+          {(telegramUser || emailUser) && <div className="leaderboard-personal-card">
+            <div><span>YOUR SIGNAL / MEMBER POSITION</span><strong>{rewardProfile?.cityRank && rewardProfile?.city === leaderboardCity ? '#' + rewardProfile.cityRank : 'NOT RANKED'}</strong><small>{rewardProfile?.city ? rewardProfile.city.toUpperCase() + ' · ' + Number(rewardProfile.cityPoints || 0).toLocaleString() + ' PTS' : 'Your city rank appears after your first approved contribution.'}</small></div>
+            <button type="button" onClick={() => { setActiveTab('My VIBEZ'); loadRewards(); }}>OPEN MY ARCHIVE ↗</button>
+          </div>}
           <div className="leaderboard-rank-heading"><div><span>02 / THE FIELD RANKINGS</span><h2>Top explorers.</h2><p>Reputation earned through real contributions.</p></div><span className="leaderboard-live">● UPDATED LIVE</span></div>
           <div className="leaderboard-city-tabs">{['Phnom Penh','Yangon'].map(city => <button key={city} className={leaderboardCity===city?'active':''} onClick={()=>setLeaderboardCity(city)}>{city==='Phnom Penh'?'PP / PHNOM PENH':'YGN / YANGON'}</button>)}</div>
           {leaderboardLoading && <p className="leaderboard-feedback">TUNING INTO THE CITY SIGNAL…</p>}
@@ -871,6 +875,10 @@ function App() {
                 <div><strong>{rewardProfile?.stats?.approvedGems || 0}</strong><span>GEMS FOUND</span></div>
                 <div><strong>{rewardProfile?.stats?.recommendations || 0}</strong><span>RECOMMENDATIONS</span></div>
               </div>
+            </div>
+            <div className="my-leaderboard-rank">
+              <div className="my-leaderboard-rank-copy"><span>YOUR CITY POSITION / {rewardProfile?.city ? rewardProfile.city.toUpperCase() : 'NOT RANKED YET'}</span><strong>{rewardProfile?.cityRank ? '#' + rewardProfile.cityRank : '—'}</strong><small>{rewardProfile?.cityRank ? 'RANKED AMONG ' + rewardProfile.cityMembers + ' EXPLORERS' : 'Earn points from approved contributions to enter the rankings.'}</small></div>
+              <div className="my-leaderboard-rank-side"><b>{Number(rewardProfile?.cityPoints || 0).toLocaleString()} <small>PTS</small></b><button type="button" onClick={() => { setActiveTab('Leaderboard'); loadLeaderboard(); }}>VIEW CITY RANK ↗</button></div>
             </div>
             <div className="rewards-section-heading"><div><span>01 / COLLECTIBLES</span><h2>Badges & insignias.</h2><p>Earned in the city. Kept in your archive.</p></div><span>{(rewardProfile?.badges || []).filter(item => item.unlocked).length} / {rewardBadgeCatalog.length} UNLOCKED</span></div>
             {rewardsLoading && <p className="rewards-feedback">Syncing your member file…</p>}
