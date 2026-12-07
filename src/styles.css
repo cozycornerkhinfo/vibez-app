@@ -540,3 +540,31 @@ footer{border-color:#ffffff1c;color:#8f9b90}
 .rewards-badge-card:nth-child(6) .rewards-badge-emblem>svg{color:#f3c66b;filter:drop-shadow(0 0 9px #e6a93d88)}
 .rewards-badge-card.locked .rewards-badge-emblem>svg{color:#758079;filter:none;opacity:.75}
 @media(max-width:600px){.rewards-badge-emblem>svg{width:39px;height:39px}}
+
+
+/* Badge unlock moment — VIBEZ collectible reveal */
+.badge-unlock-overlay{position:fixed;inset:0;z-index:250;display:grid;place-items:center;padding:20px;background:rgba(2,6,5,.88);backdrop-filter:blur(9px);animation:badgeOverlayIn .35s ease both}
+.badge-unlock-card{position:relative;width:min(430px,100%);padding:34px 28px 27px;text-align:center;overflow:hidden;border:1px solid #627a43;background:radial-gradient(ellipse at 50% 28%,#1d2c20 0,#101815 48%,#080d0e 100%);box-shadow:0 24px 100px #000b,0 0 65px #b7e34b18;animation:badgeCardIn .55s cubic-bezier(.16,1,.3,1) both}
+.badge-unlock-card:before,.badge-unlock-card:after{content:"";position:absolute;left:50%;top:145px;width:260px;height:260px;border:1px solid #b7e34b30;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.badge-unlock-card:after{width:320px;height:320px;border-style:dashed;border-color:#b7e34b20;animation:badgeOrbit 22s linear infinite}
+.badge-unlock-close{position:absolute;right:12px;top:10px;width:34px;height:34px;border:1px solid #ffffff25;background:#ffffff08;color:#dce8d8;font-size:24px;cursor:pointer}
+.badge-unlock-overline{display:flex;align-items:center;justify-content:center;gap:9px;color:#b7e34b;font:700 8px 'Space Grotesk';letter-spacing:2px}
+.badge-unlock-overline span{width:17px;height:1px;background:#b7e34b80}
+.badge-unlock-burst{position:relative;z-index:1;display:grid;place-items:center;height:205px}
+.badge-unlock-medallion{position:relative;width:142px;height:154px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#344b2c,#17241a 65%,#0c120f);clip-path:polygon(50% 0,88% 12%,100% 50%,88% 88%,50% 100%,12% 88%,0 50%,12% 12%);border:1px solid #b7e34b;filter:drop-shadow(0 0 18px #b7e34b55);animation:badgeMedallionReveal .9s cubic-bezier(.16,1,.3,1) both}
+.badge-unlock-medallion:before{content:"";position:absolute;inset:8px;border:1px solid #d5ff7b;clip-path:inherit}
+.badge-unlock-medallion:after{content:"";position:absolute;inset:15px;border:1px dashed #d5ff7b80;clip-path:inherit}
+.badge-unlock-medallion>svg{position:relative;z-index:1;width:76px;height:76px;color:#d5ff7b;filter:drop-shadow(0 0 12px #b7e34b88)}
+.badge-unlock-medallion>i{position:absolute;z-index:2;bottom:19px;color:#efffd6;font:700 8px 'Space Grotesk';letter-spacing:3px;font-style:normal}
+.badge-unlock-rarity{color:#b7e34b;font:700 9px 'Space Grotesk';letter-spacing:3px}
+.badge-unlock-card h2{margin:10px 0 6px;color:#f4f6ef;font:700 clamp(25px,7vw,34px) 'Space Grotesk';letter-spacing:1px}
+.badge-unlock-card>p{margin:0;color:#9ba99e;font-size:12px}
+.badge-unlock-stamp{display:inline-block;margin:20px 0 19px;padding:8px 13px;border:1px solid #b7e34b55;color:#c9ee7b;font:700 8px 'Space Grotesk';letter-spacing:2px;transform:rotate(-2deg)}
+.badge-unlock-claim{display:block;width:100%;padding:14px;border:0;background:#b7e34b;color:#0b1109;font:800 10px 'Space Grotesk';letter-spacing:1.5px;cursor:pointer;transition:background .2s,transform .2s}
+.badge-unlock-claim:hover{background:#d5ff7b;transform:translateY(-2px)}
+@keyframes badgeOverlayIn{from{opacity:0}to{opacity:1}}
+@keyframes badgeCardIn{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes badgeMedallionReveal{0%{opacity:0;transform:scale(.35) rotate(-28deg)}65%{opacity:1;transform:scale(1.09) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes badgeOrbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.badge-unlock-overlay,.badge-unlock-card,.badge-unlock-medallion,.badge-unlock-card:after{animation:none!important}}
+@media(max-width:480px){.badge-unlock-card{padding:30px 20px 22px}.badge-unlock-burst{height:185px}.badge-unlock-medallion{width:126px;height:138px}}
