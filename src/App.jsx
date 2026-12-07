@@ -5,6 +5,21 @@ import HiddenGemForm from './HiddenGemForm';
 
 const categories = ['All vibes', 'Music', 'Markets', 'Food & Drink', 'Arts', 'Fitness', 'Community'];
 
+const rewardBadgeCatalog = [
+  { id: 'first-signal', name: 'FIRST SIGNAL', subtitle: 'You made your mark', requirement: 'First approved contribution', symbol: '✦', rarity: 'COMMON' },
+  { id: 'night-scout', name: 'NIGHT SCOUT', subtitle: 'You know the unseen city', requirement: '5 approved Hidden Gems', symbol: '⌖', rarity: 'RARE' },
+  { id: 'event-architect', name: 'EVENT ARCHITECT', subtitle: 'You make things happen', requirement: '5 approved events', symbol: '⚑', rarity: 'RARE' },
+  { id: 'crowd-signal', name: 'CROWD SIGNAL', subtitle: 'Your signal moves the city', requirement: '25 recommendations', symbol: '◎', rarity: 'EPIC' },
+  { id: 'city-pulse', name: 'CITY PULSE', subtitle: 'You are part of the current', requirement: 'Reach 100 points', symbol: 'ϟ', rarity: 'EPIC' },
+  { id: 'underground-icon', name: 'UNDERGROUND ICON', subtitle: 'A name in the archive', requirement: 'Reach 500 points', symbol: '✹', rarity: 'LEGENDARY' },
+];
+
+const rewardReasonLabels = {
+  event_approved: 'Event approved',
+  gem_approved: 'Hidden Gem approved',
+  gem_recommendation: 'Gem recommendation',
+};
+
 const formatLocalTime = (value) => {
   if (!value) return '';
   const [hours, minutes] = String(value).slice(0, 5).split(':').map(Number);
@@ -59,6 +74,9 @@ function App() {
   const [voucherMessage, setVoucherMessage] = useState('');
   const [voucherError, setVoucherError] = useState('');
   const [redeemCode, setRedeemCode] = useState('');
+  const [rewardProfile, setRewardProfile] = useState(null);
+  const [rewardsLoading, setRewardsLoading] = useState(false);
+  const [rewardsError, setRewardsError] = useState('');
   const [adminEvents, setAdminEvents] = useState([]);
   const [adminLoading, setAdminLoading] = useState(false);
   const [adminError, setAdminError] = useState('');
@@ -103,6 +121,36 @@ function App() {
     if (!response.ok || !result.ok) throw new Error(result.error || 'Voucher request failed.');
     return result;
   };
+  const loadRewards = async () => {
+    if (telegramStatus !== 'connected' && !emailUser) {
+      setRewardProfile(null);
+      return;
+    }
+    setRewardsLoading(true);
+    setRewardsError('');
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      const payload = {};
+      if (telegramStatus === 'connected' && telegramInitData) {
+        payload.initData = telegramInitData;
+      } else {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        if (!data.session?.access_token) throw new Error('Please sign in to view your VIBEZ rewards.');
+        headers.Authorization = 'Bearer ' + data.session.access_token;
+      }
+      const response = await fetch('https://ofxuiupsnvgnzammngeg.supabase.co/functions/v1/vibez-rewards', {
+        method: 'POST', headers, body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || 'Could not load your rewards.');
+      setRewardProfile(result.profile);
+    } catch (error) {
+      setRewardsError(error.message || 'Could not load your rewards.');
+    } finally {
+      setRewardsLoading(false);
+    }
+  };
   const refreshMyVouchers = async () => {
     if (!telegramInitData || telegramStatus !== 'connected') return;
     setVouchersLoading(true);
@@ -111,6 +159,10 @@ function App() {
     finally { setVouchersLoading(false); }
   };
   useEffect(() => { if (telegramStatus === 'connected' && telegramInitData) refreshMyVouchers(); }, [telegramStatus, telegramInitData]);
+  useEffect(() => {
+    if (telegramStatus === 'connected' || emailUser) loadRewards();
+    else setRewardProfile(null);
+  }, [telegramStatus, telegramInitData, emailUser?.id]);
   useEffect(() => {
     const webApp = window.Telegram?.WebApp;
     if (!webApp?.initData) { setTelegramStatus('not-telegram'); return; }
@@ -563,7 +615,11 @@ function App() {
   };
 
   const toggleSave = (id) => setSaved((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
-  const visible = activeTab === 'Saved' ? filtered.filter((item) => saved.includes(item.id)) : activeTab === 'My Vouchers' ? [] : filtered;
+  const visible = activeTab === 'Saved' ? filtered.filter((item) => saved.includes(item.id)) : activeTab === 'My Vouchers' || activeTab === 'My VIBEZ' ? [] : filtered;
+  const currentPoints = Number(rewardProfile?.points || 0);
+  const rewardRank = currentPoints >= 500 ? 'UNDERGROUND ICON' : currentPoints >= 250 ? 'NIGHT RUNNER' : currentPoints >= 100 ? 'CITY SCOUT' : 'NEW SIGNAL';
+  const nextMilestone = currentPoints >= 500 ? 500 : currentPoints >= 250 ? 500 : currentPoints >= 100 ? 250 : 100;
+  const progressPercent = currentPoints >= 500 ? 100 : Math.min(100, Math.round((currentPoints / nextMilestone) * 100));
 
   return (
     <div className="app-shell">
@@ -572,8 +628,8 @@ function App() {
           <span className="brand-name">VIBEZ</span>
         </a>
         <nav className={mobileMenu ? 'nav-links open' : 'nav-links'}>
-          {['Discover', 'Events', 'Community', 'Saved', 'My Vouchers', ...(isVibezAdmin ? ['Admin'] : [])].map((tab) => (
-            <button key={tab} className={activeTab === tab ? 'nav-link active' : 'nav-link'} onClick={() => { setActiveTab(tab); setMobileMenu(false); if (tab === 'Admin') { loadAdminEvents(); loadAdminGems(); } }}>
+          {['Discover', 'Events', 'Community', 'Saved', 'My Vouchers', 'My VIBEZ', ...(isVibezAdmin ? ['Admin'] : [])].map((tab) => (
+            <button key={tab} className={activeTab === tab ? 'nav-link active' : 'nav-link'} onClick={() => { setActiveTab(tab); setMobileMenu(false); if (tab === 'Admin') { loadAdminEvents(); loadAdminGems(); } if (tab === 'My VIBEZ') loadRewards(); }}>
               {tab}{tab === 'Saved' && saved.length > 0 && <span className="saved-count">{saved.length}</span>}{tab === 'My Vouchers' && myVouchers.length > 0 && <span className="saved-count">{myVouchers.length}</span>}
             </button>
           ))}
@@ -668,7 +724,7 @@ function App() {
           </form>}
         </section>
       </div>}
-      <main>
+      <main className={activeTab === 'My VIBEZ' ? 'rewards-active' : ''}>
         {activeTab === 'Admin' && isVibezAdmin && <section className="discover-section admin-events-panel">
           <div className="section-heading">
             <div><div className="eyebrow dark"><span className="eyebrow-dot" /> VIBEZ CONTROL ROOM</div><h2>Manage events.</h2><p>All submitted events across Phnom Penh and Yangon, including old listings.</p></div>
@@ -699,6 +755,60 @@ function App() {
               <div className="admin-gem-actions"><button type="button" className="admin-gem-edit-btn" onClick={() => startEditGem(gem)}>Edit</button><button type="button" className="admin-delete-btn" onClick={() => deleteAdminGem(gem)}>Delete</button></div>
             </article>)}
           </div>
+        </section>}
+        {activeTab === 'My VIBEZ' && <section className="vibez-rewards-panel">
+          <div className="rewards-topline"><span>VZ / MEMBER ARCHIVE</span><span>PHNOM PENH · YANGON</span></div>
+          <div className="rewards-header">
+            <div>
+              <div className="eyebrow rewards-eyebrow"><span className="eyebrow-dot" /> THE UNDERGROUND ARCHIVE</div>
+              <h1>Earn your<br /><span>signal.</span></h1>
+              <p>Explore the city. Leave a trace. Build your reputation.</p>
+            </div>
+            <div className="rewards-orbit-mark"><span>VZ</span><i>✳</i></div>
+          </div>
+          {!telegramUser && !emailUser && <div className="rewards-signin">
+            <h3>Sign in to open your member file.</h3>
+            <p>Your approved contributions and community activity will be collected here.</p>
+            <button type="button" onClick={() => { setEmailAuthStep('email'); setEmailAuthError(''); setEmailAuthMessage(''); setShowEmailAuth(true); }}>SIGN IN ↗</button>
+          </div>}
+          {(telegramUser || emailUser) && <>
+            <div className="rewards-profile-card">
+              <div className="rewards-profile-identity">
+                <div className="rewards-avatar">{(rewardProfile?.displayName || telegramUser?.first_name || emailUser?.email || 'V').slice(0, 1).toUpperCase()}</div>
+                <div><span className="rewards-kicker">MEMBER ID / VZ-EXPLORER</span><h2>{rewardProfile?.displayName || telegramUser?.first_name || emailUser?.email?.split('@')[0] || 'VIBEZ Explorer'}</h2><span className="rewards-rank">{rewardRank}</span></div>
+              </div>
+              <div className="rewards-points"><strong>{currentPoints.toLocaleString()}</strong><span>VIBEZ POINTS</span></div>
+              <div className="rewards-progress-meta"><span>NEXT RANK / {nextMilestone} PTS</span><span>{currentPoints.toLocaleString()} / {nextMilestone}</span></div>
+              <div className="rewards-progress"><span style={{ width: progressPercent + '%' }} /></div>
+              <div className="rewards-stats">
+                <div><strong>{rewardProfile?.stats?.approvedEvents || 0}</strong><span>EVENTS APPROVED</span></div>
+                <div><strong>{rewardProfile?.stats?.approvedGems || 0}</strong><span>GEMS FOUND</span></div>
+                <div><strong>{rewardProfile?.stats?.recommendations || 0}</strong><span>RECOMMENDATIONS</span></div>
+              </div>
+            </div>
+            <div className="rewards-section-heading"><div><span>01 / COLLECTIBLES</span><h2>Badges & insignias.</h2><p>Earned in the city. Kept in your archive.</p></div><span>{(rewardProfile?.badges || []).filter(item => item.unlocked).length} / {rewardBadgeCatalog.length} UNLOCKED</span></div>
+            {rewardsLoading && <p className="rewards-feedback">Syncing your member file…</p>}
+            {rewardsError && <p className="rewards-feedback rewards-error">{rewardsError} <button type="button" onClick={loadRewards}>Retry</button></p>}
+            <div className="rewards-badge-grid">
+              {rewardBadgeCatalog.map((badge) => {
+                const unlocked = !!rewardProfile?.badges?.find(item => item.id === badge.id)?.unlocked;
+                return <article className={'rewards-badge-card ' + (unlocked ? 'unlocked' : 'locked')} key={badge.id}>
+                  <div className="rewards-badge-emblem"><span>{badge.symbol}</span><i>{unlocked ? 'VZ' : '—'}</i></div>
+                  <div className="rewards-badge-copy"><span className="rewards-rarity">{badge.rarity} / {unlocked ? 'UNLOCKED' : 'LOCKED'}</span><h3>{badge.name}</h3><p>{badge.subtitle}</p><small>{badge.requirement}</small></div>
+                </article>;
+              })}
+            </div>
+            <div className="rewards-section-heading rewards-history-heading"><div><span>02 / FIELD LOG</span><h2>Recent activity.</h2><p>Every point has a reason.</p></div></div>
+            <div className="rewards-history">
+              {(rewardProfile?.recentActivity || []).length === 0 && <p className="rewards-empty">No points recorded yet. Your first approved submission starts your archive.</p>}
+              {(rewardProfile?.recentActivity || []).map((item, index) => <div className="rewards-history-row" key={item.source_id + item.reason + index}>
+                <span className="rewards-history-symbol">{item.reason === 'event_approved' ? '⚑' : item.reason === 'gem_approved' ? '⌖' : '◎'}</span>
+                <div><strong>{rewardReasonLabels[item.reason] || 'Community activity'}</strong><small>{new Date(item.created_at).toLocaleDateString()} · VIBEZ FIELD LOG</small></div>
+                <b>+{item.points} PTS</b>
+              </div>)}
+            </div>
+          </>}
+          <div className="rewards-footer-note">NO SHORTCUTS. NO FAKE REPUTATION. JUST REAL CITY CONTRIBUTIONS.</div>
         </section>}
         <section className="hero">
           <div className="hero-copy">
