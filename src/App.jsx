@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, MapPin, CalendarDays, Compass, Users, Bookmark, ArrowUpRight, SlidersHorizontal, Sparkles, Menu, X, ChevronLeft, ChevronRight, Heart, MessageCircle } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import HiddenGemForm from './HiddenGemForm';
@@ -89,6 +89,8 @@ function App() {
   const [rewardProfile, setRewardProfile] = useState(null);
   const [rewardsLoading, setRewardsLoading] = useState(false);
   const [rewardsError, setRewardsError] = useState('');
+  const [badgeUnlockNotice, setBadgeUnlockNotice] = useState(null);
+  const previousUnlockedBadges = useRef(null);
   const [adminEvents, setAdminEvents] = useState([]);
   const [adminLoading, setAdminLoading] = useState(false);
   const [adminError, setAdminError] = useState('');
@@ -171,6 +173,25 @@ function App() {
     finally { setVouchersLoading(false); }
   };
   useEffect(() => { if (telegramStatus === 'connected' && telegramInitData) refreshMyVouchers(); }, [telegramStatus, telegramInitData]);
+  useEffect(() => {
+    const unlockedNow = (rewardProfile?.badges || []).filter(item => item.unlocked).map(item => item.id);
+    if (!rewardProfile) { previousUnlockedBadges.current = null; return; }
+    if (previousUnlockedBadges.current === null) {
+      previousUnlockedBadges.current = unlockedNow;
+      return;
+    }
+    const newlyUnlocked = unlockedNow.filter(id => !previousUnlockedBadges.current.includes(id));
+    previousUnlockedBadges.current = unlockedNow;
+    if (newlyUnlocked.length) {
+      const badge = rewardBadgeCatalog.find(item => item.id === newlyUnlocked[0]);
+      if (badge) setBadgeUnlockNotice(badge);
+    }
+  }, [rewardProfile]);
+  useEffect(() => {
+    if (!badgeUnlockNotice) return undefined;
+    const timeout = window.setTimeout(() => setBadgeUnlockNotice(null), 8500);
+    return () => window.clearTimeout(timeout);
+  }, [badgeUnlockNotice]);
   useEffect(() => {
     if (telegramStatus === 'connected' || emailUser) loadRewards();
     else setRewardProfile(null);
@@ -769,7 +790,19 @@ function App() {
           </div>
         </section>}
         {activeTab === 'My VIBEZ' && <section className="vibez-rewards-panel">
-          <div className="rewards-topline"><span>VZ / MEMBER ARCHIVE</span><span>PHNOM PENH · YANGON</span></div>
+                    <div className="rewards-topline"><span>VZ / MEMBER ARCHIVE</span><span>PHNOM PENH · YANGON</span></div>
+          {badgeUnlockNotice && <div className="badge-unlock-overlay" role="dialog" aria-modal="true" aria-label="Badge unlocked">
+            <div className="badge-unlock-card">
+              <button className="badge-unlock-close" type="button" aria-label="Close badge notification" onClick={() => setBadgeUnlockNotice(null)}>×</button>
+              <div className="badge-unlock-overline"><span /> NEW COLLECTIBLE ACQUIRED <span /></div>
+              <div className="badge-unlock-burst"><div className="badge-unlock-medallion"><BadgeGlyph type={badgeUnlockNotice.id} /><i>VZ</i></div></div>
+              <span className="badge-unlock-rarity">{badgeUnlockNotice.rarity} CLASS</span>
+              <h2>{badgeUnlockNotice.name}</h2>
+              <p>{badgeUnlockNotice.subtitle}</p>
+              <div className="badge-unlock-stamp">ADDED TO YOUR ARCHIVE</div>
+              <button className="badge-unlock-claim" type="button" onClick={() => setBadgeUnlockNotice(null)}>CONTINUE EXPLORING ↗</button>
+            </div>
+          </div>}
           <div className="rewards-header">
             <div>
               <div className="eyebrow rewards-eyebrow"><span className="eyebrow-dot" /> THE UNDERGROUND ARCHIVE</div>
