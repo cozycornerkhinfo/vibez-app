@@ -568,3 +568,31 @@ footer{border-color:#ffffff1c;color:#8f9b90}
 @keyframes badgeOrbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.badge-unlock-overlay,.badge-unlock-card,.badge-unlock-medallion,.badge-unlock-card:after{animation:none!important}}
 @media(max-width:480px){.badge-unlock-card{padding:30px 20px 22px}.badge-unlock-burst{height:185px}.badge-unlock-medallion{width:126px;height:138px}}
+
+
+/* VIBEZ City Wars — underground leaderboard */
+.vibez-leaderboard-panel{max-width:1120px;margin:0 auto 58px;padding:34px 28px 38px;background:#090f0d;color:#edf2e9;border:1px solid #26342b;position:relative;overflow:hidden}
+.leaderboard-topline{display:flex;justify-content:space-between;gap:12px;color:#91a28f;font:700 9px 'Space Grotesk';letter-spacing:2px;padding-bottom:18px;border-bottom:1px solid #ffffff17}
+.leaderboard-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:38px 0 30px}
+.leaderboard-hero h1{font:800 clamp(48px,9vw,86px)/.82 'Space Grotesk';letter-spacing:-4px;margin:17px 0;color:#f1f4eb}
+.leaderboard-hero h1 span{color:#b7e34b}
+.leaderboard-hero p{font-size:13px;color:#a2afa3;margin:16px 0 0}
+.leaderboard-stamp{width:142px;height:142px;flex:0 0 142px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #b7e34b77;background:radial-gradient(circle,#273a24,#0c120e 70%);clip-path:polygon(50% 0,88% 12%,100% 50%,88% 88%,50% 100%,12% 88%,0 50%,12% 12%);transform:rotate(7deg)}
+.leaderboard-stamp span{font:800 42px 'Space Grotesk';color:#c9f36c}.leaderboard-stamp small{text-align:center;font:700 8px/1.5 'Space Grotesk';letter-spacing:1.5px;color:#d7e5ce}
+.city-battle-card{padding:22px;border:1px solid #394a3b;background:linear-gradient(125deg,#151f18,#0d1310 65%);box-shadow:inset 0 0 35px #b7e34b08}
+.city-battle-heading{display:flex;justify-content:space-between;gap:12px;color:#a6b29f;font:700 9px 'Space Grotesk';letter-spacing:1.8px}.city-battle-heading b{color:#b7e34b}
+.city-battle-score{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:24px 0 19px}
+.city-score{display:flex;flex-direction:column;gap:5px}.city-score>span{font:700 11px 'Space Grotesk';color:#b7e34b;letter-spacing:2px}.city-score strong{font:800 clamp(28px,5vw,43px) 'Space Grotesk';color:#f1f4eb}.city-score small{font:700 8px 'Space Grotesk';letter-spacing:1.4px;color:#849187}
+.city-score-1{text-align:right;align-items:flex-end}.city-score-1>span{color:#c49aff}
+.city-battle-track{height:8px;background:#c49aff55;overflow:hidden}.city-battle-track span{display:block;height:100%;background:#b7e34b;box-shadow:0 0 15px #b7e34b88;transition:width .5s ease}
+.city-battle-foot{display:flex;justify-content:space-between;margin-top:8px;color:#8e9b8f;font:700 8px 'Space Grotesk';letter-spacing:1.5px}
+.leaderboard-rank-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:36px 0 16px}.leaderboard-rank-heading>div>span{font:700 9px 'Space Grotesk';letter-spacing:2px;color:#b7e34b}.leaderboard-rank-heading h2{font:700 28px 'Space Grotesk';margin:7px 0 3px}.leaderboard-rank-heading p{font-size:12px;color:#8d9b90;margin:0}.leaderboard-live{font:700 8px 'Space Grotesk';letter-spacing:1.4px;color:#b7e34b;white-space:nowrap}
+.leaderboard-city-tabs{display:flex;gap:8px;margin-bottom:13px}.leaderboard-city-tabs button{flex:1;padding:13px 8px;border:1px solid #344238;background:#0d1511;color:#91a092;font:700 9px 'Space Grotesk';letter-spacing:1px;cursor:pointer}.leaderboard-city-tabs button.active{border-color:#b7e34b;background:#b7e34b12;color:#d5f58c}
+.leaderboard-list{border-top:1px solid #ffffff18}.leaderboard-member{display:flex;align-items:center;gap:13px;padding:14px 12px;border-bottom:1px solid #ffffff12}.leaderboard-member.leaderboard-first{background:linear-gradient(90deg,#b7e34b12,transparent);border-left:2px solid #b7e34b}
+.leaderboard-rank{width:25px;color:#829184;font:700 12px 'Space Grotesk';font-variant-numeric:tabular-nums}.leaderboard-first .leaderboard-rank{color:#b7e34b}
+.leaderboard-avatar{width:36px;height:36px;display:grid;place-items:center;background:#1d2b21;border:1px solid #40573d;color:#d0ef8a;font:700 14px 'Space Grotesk';clip-path:polygon(20% 0,80% 0,100% 50%,80% 100%,20% 100%,0 50%)}
+.leaderboard-member-name{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.leaderboard-member-name strong{font-size:13px;color:#edf2e9;overflow:hidden;text-overflow:ellipsis}.leaderboard-member-name small{font:700 7px 'Space Grotesk';letter-spacing:1.5px;color:#829184}
+.leaderboard-member>b{font:700 13px 'Space Grotesk';color:#b7e34b;white-space:nowrap}.leaderboard-member>b small{font-size:8px;color:#879487}
+.leaderboard-empty,.leaderboard-feedback{padding:26px 12px;text-align:center;color:#b7e34b;font:700 10px 'Space Grotesk';letter-spacing:1.5px}.leaderboard-empty small{display:block;margin-top:8px;color:#8d9b90;font:400 11px Inter, sans-serif;letter-spacing:0}.leaderboard-feedback button{margin-left:8px;background:none;border:0;color:#b7e34b;text-decoration:underline;cursor:pointer}
+.leaderboard-note{margin-top:19px;padding-top:14px;border-top:1px solid #ffffff16;color:#829184;font:700 8px/1.7 'Space Grotesk';letter-spacing:1.2px}.leaderboard-refresh{display:block;margin:18px auto 0;padding:12px 18px;border:1px solid #b7e34b66;background:#b7e34b0d;color:#c8ed7b;font:700 9px 'Space Grotesk';letter-spacing:1.4px;cursor:pointer}
+@media(max-width:600px){.vibez-leaderboard-panel{padding:23px 15px 28px;margin-left:-10px;margin-right:-10px}.leaderboard-hero{padding:29px 0 23px}.leaderboard-stamp{width:102px;height:102px;flex-basis:102px}.leaderboard-stamp span{font-size:30px}.leaderboard-stamp small{font-size:6px}.leaderboard-hero h1{letter-spacing:-2px}.city-battle-card{padding:16px}.leaderboard-rank-heading{align-items:flex-start;flex-direction:column}.leaderboard-member{gap:9px;padding:12px 7px}.leaderboard-member-name strong{font-size:12px}.leaderboard-city-tabs button{font-size:8px}}
