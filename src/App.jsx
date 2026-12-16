@@ -131,9 +131,17 @@ function App() {
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
   const voucherApi = async (payload) => {
+    const headers = { 'Content-Type': 'application/json' };
+    const body = { ...payload };
+    if (telegramStatus === 'connected' && telegramInitData) body.initData = telegramInitData;
+    else {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      if (!data.session?.access_token) throw new Error('Please sign in to your VIBEZ account.');
+      headers.Authorization = 'Bearer ' + data.session.access_token;
+    }
     const response = await fetch('https://ofxuiupsnvgnzammngeg.supabase.co/functions/v1/vibez-vouchers', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, initData: telegramInitData }),
+      method: 'POST', headers, body: JSON.stringify(body),
     });
     const result = await response.json();
     if (!response.ok || !result.ok) throw new Error(result.error || 'Voucher request failed.');
@@ -180,13 +188,13 @@ function App() {
     finally { setLeaderboardLoading(false); }
   };
   const refreshMyVouchers = async () => {
-    if (!telegramInitData || telegramStatus !== 'connected') return;
+    if (telegramStatus !== 'connected' && !emailUser) { setMyVouchers([]); return; }
     setVouchersLoading(true);
     try { const result = await voucherApi({ action: 'list' }); setMyVouchers(result.vouchers || []); }
     catch (error) { setVoucherError(error.message || 'Could not load your vouchers.'); }
     finally { setVouchersLoading(false); }
   };
-  useEffect(() => { if (telegramStatus === 'connected' && telegramInitData) refreshMyVouchers(); }, [telegramStatus, telegramInitData]);
+  useEffect(() => { if (telegramStatus === 'connected' || emailUser) refreshMyVouchers(); }, [telegramStatus, telegramInitData, emailUser?.id]);
   useEffect(() => {
     const unlockedNow = (rewardProfile?.badges || []).filter(item => item.unlocked).map(item => item.id);
     if (!rewardProfile) { previousUnlockedBadges.current = null; return; }
@@ -563,7 +571,7 @@ function App() {
   };
 
   const claimVoucher = async (eventId) => {
-    if (!telegramInitData || telegramStatus !== 'connected') { setVoucherError('Open VIBEZ from Telegram to claim a voucher.'); return; }
+    if (telegramStatus !== 'connected' && !emailUser) { setVoucherError('Please sign in to claim a voucher.'); return; }
     setVoucherBusy(true); setVoucherError(''); setVoucherMessage('');
     try {
       const result = await voucherApi({ action: 'claim', eventId });
@@ -714,7 +722,7 @@ function App() {
             })()}
             {selectedEvent.voucher.instructions && <small>{selectedEvent.voucher.instructions}</small>}
           </div>}
-          {telegramStatus === 'connected' && <details className="organizer-voucher-tools"><summary>Organizer? Redeem a visitor voucher</summary><p>Enter the visitor’s code. Only the event owner’s Telegram account can redeem it.</p><input value={redeemCode} onChange={(e) => setRedeemCode(e.target.value.toUpperCase())} placeholder="VZ-XXXXX-XXXXX" maxLength={15} /><button type="button" disabled={voucherBusy || !redeemCode.trim()} onClick={() => redeemVoucher(selectedEvent.id)}>{voucherBusy ? 'Checking…' : 'Verify & redeem'}</button></details>}
+           {(telegramStatus === 'connected' || emailUser) && <details className="organizer-voucher-tools">
           {(voucherMessage || voucherError) && <p className={voucherError ? 'voucher-feedback error' : 'voucher-feedback'}>{voucherError || voucherMessage}</p>}
           <div className="event-details-meta"><strong><MapPin size={16}/> Location</strong><span>{selectedEvent.place || 'Location not provided'}</span><button type="button" className="location-map-search" onClick={() => openMap(selectedEvent.place, selectedEvent.mapUrl)}>Open in Google Maps ↗</button></div>
           <div className="event-details-meta"><strong>Organizer</strong><span>{selectedEvent.organizerName || 'Organizer'}</span>{selectedEvent.organizerContact && <><span className="event-contact-text">Contact: {selectedEvent.organizerContact}</span>{telegramContactUrl(selectedEvent.organizerContact) && <button type="button" className="telegram-contact-btn" onClick={() => openTelegramContact(selectedEvent.organizerContact)}>Contact on Telegram ↗</button>}</>}</div>
@@ -758,17 +766,17 @@ function App() {
             <div className="location-helper"><p>Want to pin the exact venue? Search for it on Google Maps, open the place and copy its Share link.</p><button type="button" className="location-map-search" onClick={() => openMap(eventForm.location || selectedCity)}>Find on Google Maps ↗</button></div>
             <label>Google Maps share link <span className="field-hint">Optional — paste the link copied from Google Maps. Visitors can open this exact pin using the Go button.</span><input type="url" maxLength="1000" name="location_map_url" value={eventForm.location_map_url} onChange={(e) => setEventForm({...eventForm,location_map_url:e.target.value})} placeholder="https://maps.app.goo.gl/..." /></label>
             <label>Cover photo <span className="field-hint">Recommended: 1200 × 675 px (16:9). Portrait posters are also welcome; VIBEZ will show the full image without cropping. JPG, PNG or WebP · maximum 5 MB</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setEventImage(e.target.files?.[0] || null)} /></label>
-            {telegramStatus === 'connected' && <div className="voucher-builder">
+            {(telegramStatus === 'connected' || emailUser) && <div className="voucher-builder">
               <label className="voucher-toggle"><input type="checkbox" checked={eventForm.voucher_enabled} onChange={(e) => setEventForm({...eventForm,voucher_enabled:e.target.checked})} /><span><strong>Offer claimable vouchers</strong><small>Give visitors a unique one-time code when they claim this event offer.</small></span></label>
               {eventForm.voucher_enabled && <div className="voucher-fields">
                 <label>Voucher title *<input required minLength="2" maxLength="100" value={eventForm.voucher_title} onChange={(e) => setEventForm({...eventForm,voucher_title:e.target.value})} placeholder="e.g. Welcome Drink" /></label>
                 <label>Discount or benefit *<input required minLength="2" maxLength="160" value={eventForm.voucher_benefit} onChange={(e) => setEventForm({...eventForm,voucher_benefit:e.target.value})} placeholder="e.g. 20% OFF / Free drink" /></label>
                 <div className="event-form-row"><label>Available claims *<input required type="number" min="1" max="100000" step="1" value={eventForm.voucher_quantity} onChange={(e) => setEventForm({...eventForm,voucher_quantity:e.target.value})} /></label><label>Claim expiry *<input required type="date" min={eventForm.event_date || new Date().toISOString().slice(0,10)} value={eventForm.voucher_expiry || eventForm.event_date} onChange={(e) => setEventForm({...eventForm,voucher_expiry:e.target.value})} /></label></div>
                 <label>Redemption instructions<input maxLength="300" value={eventForm.voucher_instructions} onChange={(e) => setEventForm({...eventForm,voucher_instructions:e.target.value})} placeholder="Show your code at the counter." /></label>
-                <p className="field-hint">Each Telegram user can claim once. Codes are unique and can only be redeemed once by the event organizer.</p>
+                <p className="field-hint">Each signed-in VIBEZ account can claim once. Codes are unique and can only be redeemed once by the event organizer.</p>
               </div>}
             </div>}
-            {telegramStatus !== 'connected' && <p className="field-hint">Voucher offers are currently available to Telegram-verified organizers only.</p>}
+            {telegramStatus !== 'connected' && !emailUser && <p className="field-hint">Sign in to offer claimable vouchers with your event.</p>}
             <div className="event-form-row"><label>Organizer name<input maxLength="120" name="organizer_name" value={eventForm.organizer_name} onChange={(e) => setEventForm({...eventForm,organizer_name:e.target.value})} placeholder="Your name or organization" /></label><label>Organizer contact <span className="field-hint">Optional — a Telegram username such as @yourusername helps visitors contact you directly.</span><input maxLength="120" name="organizer_contact" value={eventForm.organizer_contact} onChange={(e) => setEventForm({...eventForm,organizer_contact:e.target.value})} placeholder="@yourusername" /></label></div>
             {eventError && <p className="event-form-error">{eventError}</p>}
             <p className="event-review-note">Your event will be reviewed by VIBEZ before appearing publicly. {telegramStatus === 'connected' ? 'Your Telegram account' : 'Your verified email account (not shown publicly)'} is attached automatically.</p>
