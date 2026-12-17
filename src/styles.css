@@ -724,3 +724,29 @@ footer{border-color:#ffffff1c;color:#8f9b90}
 @keyframes badgeSmokeFloat{0%{transform:scale(.94) translateY(2px);opacity:.78}100%{transform:scale(1.12) translateY(-3px);opacity:1}}
 .rewards-badge-card .badge-atmosphere{animation:badgeSmokeFloat 5s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.rewards-badge-card .badge-atmosphere{animation:none}}
+
+
+/* FINAL rarity balance: locked = restrained preview, unlocked = earned reward */
+.rewards-badge-card.locked{opacity:1!important;filter:none!important;border-color:#303b38!important;box-shadow:inset 0 0 14px rgba(183,227,75,.025)!important}
+.rewards-badge-card.locked:before{opacity:.10!important;filter:blur(24px)!important}
+.rewards-badge-card.locked:after{opacity:.08!important}
+.rewards-badge-card.locked .badge-atmosphere{opacity:.14!important;filter:blur(17px)!important;animation:none!important}
+.rewards-badge-card.locked .rewards-badge-emblem:after{opacity:.10!important;filter:blur(13px)!important}
+.rewards-badge-card.locked .rewards-badge-emblem:before{border-color:rgba(145,160,145,.28)!important;box-shadow:inset 0 0 20px #000!important}
+.rewards-badge-card.locked .rewards-badge-emblem>svg{opacity:.42!important;filter:none!important;color:#87918a!important}
+.rewards-badge-card.locked .rewards-badge-emblem>i{color:#9aa39d!important;text-shadow:none!important}
+.rewards-badge-card.locked .rewards-badge-copy{opacity:.78!important}
+.rewards-badge-card.unlocked{opacity:1!important;filter:none!important;border-color:#718b4c!important;box-shadow:inset 0 0 35px rgba(183,227,75,.09),0 0 17px rgba(183,227,75,.12)!important}
+.rewards-badge-card.unlocked:before{opacity:.55!important;filter:blur(15px)!important}
+.rewards-badge-card.unlocked .badge-atmosphere{opacity:.78!important;filter:blur(11px)!important;animation:badgeSmokeFloat 5s ease-in-out infinite alternate!important}
+.rewards-badge-card.unlocked .rewards-badge-emblem:after{opacity:.65!important;filter:blur(11px)!important}
+.rewards-badge-card.unlocked .rewards-badge-emblem:before{border-color:rgba(183,227,75,.72)!important;box-shadow:inset 0 0 18px #000,0 0 13px rgba(183,227,75,.22)!important}
+.rewards-badge-card.unlocked .rewards-badge-emblem>svg{opacity:1!important;filter:drop-shadow(0 0 6px currentColor) drop-shadow(0 0 12px rgba(183,227,75,.42))!important}
+.rewards-badge-card.unlocked .rewards-badge-emblem>i{color:#e8f7d0!important;text-shadow:0 0 7px rgba(183,227,75,.65)!important}
+.rewards-badge-card.badge-night-scout.unlocked{border-color:#9e7bda!important;box-shadow:inset 0 0 38px rgba(157,107,255,.15),0 0 24px rgba(157,107,255,.24)!important}
+.rewards-badge-card.badge-night-scout.unlocked .badge-atmosphere{opacity:.92!important;background:radial-gradient(ellipse at 25% 55%,rgba(158,111,255,.8),transparent 52%),radial-gradient(ellipse at 75% 35%,rgba(183,227,75,.35),transparent 48%)!important}
+.rewards-badge-card.badge-night-scout.unlocked .rewards-badge-emblem:before{border-color:#b99af5!important;box-shadow:inset 0 0 18px #080610,0 0 17px rgba(157,107,255,.7),0 0 29px rgba(157,107,255,.32)!important}
+.rewards-badge-card.badge-night-scout.unlocked .rewards-badge-emblem>svg{color:#d9c5ff!important;filter:drop-shadow(0 0 7px #b78cff) drop-shadow(0 0 15px #8756db)!important}
+.rewards-badge-card.badge-event-architect.unlocked .badge-atmosphere{opacity:.78!important;background:radial-gradient(ellipse at 28% 50%,rgba(157,107,255,.58),transparent 50%),radial-gradient(ellipse at 78% 42%,rgba(183,227,75,.28),transparent 48%)!important}
+.rewards-badge-card.badge-crowd-signal.unlocked .badge-atmosphere,.rewards-badge-card.badge-city-pulse.unlocked .badge-atmosphere{opacity:.9!important;background:radial-gradient(ellipse at 22% 50%,rgba(183,227,75,.55),transparent 52%),radial-gradient(ellipse at 78% 40%,rgba(157,107,255,.65),transparent 54%)!important}
+.rewards-badge-card.badge-underground-icon.unlocked .badge-atmosphere{opacity:1!important;filter:blur(13px)!important;background:radial-gradient(ellipse at 50% 45%,rgba(183,227,75,.78),transparent 48%),radial-gradient(ellipse at 20% 68%,rgba(157,107,255,.75),transparent 52%),radial-gradient(ellipse at 85% 28%,rgba(183,227,75,.5),transparent 48%)!important}
