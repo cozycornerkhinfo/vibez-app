@@ -6,12 +6,12 @@ import HiddenGemForm from './HiddenGemForm';
 const categories = ['All vibes', 'Music', 'Markets', 'Food & Drink', 'Arts', 'Fitness', 'Community'];
 
 const rewardBadgeCatalog = [
-  { id: 'first-signal', name: 'FIRST SIGNAL', subtitle: 'You made your mark', requirement: 'First approved contribution', symbol: '✦', rarity: 'COMMON' },
-  { id: 'night-scout', name: 'NIGHT SCOUT', subtitle: 'You know the unseen city', requirement: '5 approved Hidden Gems', symbol: '⌖', rarity: 'RARE' },
-  { id: 'event-architect', name: 'EVENT ARCHITECT', subtitle: 'You make things happen', requirement: '5 approved events', symbol: '⚑', rarity: 'RARE' },
-  { id: 'crowd-signal', name: 'CROWD SIGNAL', subtitle: 'Your signal moves the city', requirement: '25 recommendations', symbol: '◎', rarity: 'EPIC' },
-  { id: 'city-pulse', name: 'CITY PULSE', subtitle: 'You are part of the current', requirement: 'Reach 100 points', symbol: 'ϟ', rarity: 'EPIC' },
-  { id: 'underground-icon', name: 'UNDERGROUND ICON', subtitle: 'A name in the archive', requirement: 'Reach 500 points', symbol: '✹', rarity: 'LEGENDARY' },
+  { id: 'first-signal', name: 'FIRST SIGNAL', subtitle: 'You made your mark', points: 10, symbol: '✦', rarity: 'COMMON' },
+  { id: 'night-scout', name: 'NIGHT SCOUT', subtitle: 'You know the unseen city', points: 50, symbol: '⌖', rarity: 'RARE' },
+  { id: 'event-architect', name: 'EVENT ARCHITECT', subtitle: 'You make things happen', points: 100, symbol: '⚑', rarity: 'RARE' },
+  { id: 'crowd-signal', name: 'CROWD SIGNAL', subtitle: 'Your signal moves the city', points: 250, symbol: '◎', rarity: 'EPIC' },
+  { id: 'city-pulse', name: 'CITY PULSE', subtitle: 'You are part of the current', points: 500, symbol: 'ϟ', rarity: 'EPIC' },
+  { id: 'underground-icon', name: 'UNDERGROUND ICON', subtitle: 'A name in the archive', points: 1000, symbol: '✹', rarity: 'LEGENDARY' },
 ];
 
 const rewardReasonLabels = {
@@ -672,9 +672,11 @@ function App() {
   const toggleSave = (id) => setSaved((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   const visible = activeTab === 'Saved' ? filtered.filter((item) => saved.includes(item.id)) : activeTab === 'My Vouchers' || activeTab === 'My VIBEZ' ? [] : filtered;
   const currentPoints = Number(rewardProfile?.points || 0);
-  const rewardRank = currentPoints >= 500 ? 'UNDERGROUND ICON' : currentPoints >= 250 ? 'NIGHT RUNNER' : currentPoints >= 100 ? 'CITY SCOUT' : 'NEW SIGNAL';
-  const nextMilestone = currentPoints >= 500 ? 500 : currentPoints >= 250 ? 500 : currentPoints >= 100 ? 250 : 100;
-  const progressPercent = currentPoints >= 500 ? 100 : Math.min(100, Math.round((currentPoints / nextMilestone) * 100));
+  const unlockedBadge = [...rewardBadgeCatalog].reverse().find((badge) => currentPoints >= badge.points);
+  const nextBadge = rewardBadgeCatalog.find((badge) => currentPoints < badge.points);
+  const rewardRank = unlockedBadge?.name || 'NEW SIGNAL';
+  const nextMilestone = nextBadge?.points || 1000;
+  const progressPercent = Math.min(100, Math.round((currentPoints / nextMilestone) * 100));
 
   return (
     <div className="app-shell">
@@ -881,13 +883,8 @@ function App() {
                 <div><span className="rewards-kicker">MEMBER ID / VZ-EXPLORER</span><h2>{rewardProfile?.displayName || telegramUser?.first_name || emailUser?.email?.split('@')[0] || 'VIBEZ Explorer'}</h2><span className="rewards-rank">{rewardRank}</span></div>
               </div>
               <div className="rewards-points"><strong>{currentPoints.toLocaleString()}</strong><span>VIBEZ POINTS</span></div>
-              <div className="rewards-progress-meta"><span>NEXT RANK / {nextMilestone} PTS</span><span>{currentPoints.toLocaleString()} / {nextMilestone}</span></div>
+              <div className="rewards-progress-meta"><span>NEXT BADGE / {nextMilestone} PTS</span><span>{currentPoints.toLocaleString()} / {nextMilestone}</span></div>
               <div className="rewards-progress"><span style={{ width: progressPercent + '%' }} /></div>
-              <div className="rewards-stats">
-                <div><strong>{rewardProfile?.stats?.approvedEvents || 0}</strong><span>EVENTS APPROVED</span></div>
-                <div><strong>{rewardProfile?.stats?.approvedGems || 0}</strong><span>GEMS FOUND</span></div>
-                <div><strong>{rewardProfile?.stats?.recommendations || 0}</strong><span>RECOMMENDATIONS</span></div>
-              </div>
             </div>
             <div className="my-leaderboard-rank">
               <div className="my-leaderboard-rank-copy"><span>YOUR CITY POSITION / {rewardProfile?.city ? rewardProfile.city.toUpperCase() : 'NOT RANKED YET'}</span><strong>{rewardProfile?.cityRank ? '#' + rewardProfile.cityRank : '—'}</strong><small>{rewardProfile?.cityRank ? 'RANKED AMONG ' + rewardProfile.cityMembers + ' EXPLORERS' : 'Earn points from approved contributions to enter the rankings.'}</small></div>
@@ -898,10 +895,10 @@ function App() {
             {rewardsError && <p className="rewards-feedback rewards-error">{rewardsError} <button type="button" onClick={loadRewards}>Retry</button></p>}
             <div className="rewards-badge-grid">
               {rewardBadgeCatalog.map((badge) => {
-                const unlocked = !!rewardProfile?.badges?.find(item => item.id === badge.id)?.unlocked;
+                const unlocked = currentPoints >= badge.points;
                 return <article className={'rewards-badge-card ' + (unlocked ? 'unlocked' : 'locked')} key={badge.id}>
                   <div className="rewards-badge-emblem"><BadgeGlyph type={badge.id} /><i>{unlocked ? 'VZ' : '—'}</i></div>
-                  <div className="rewards-badge-copy"><span className="rewards-rarity">{badge.rarity} / {unlocked ? 'UNLOCKED' : 'LOCKED'}</span><h3>{badge.name}</h3><p>{badge.subtitle}</p><small>{badge.requirement}</small></div>
+                  <div className="rewards-badge-copy"><span className="rewards-rarity">{badge.rarity} / {unlocked ? 'UNLOCKED' : 'LOCKED'}</span><h3>{badge.name}</h3><p>{badge.subtitle}</p><small>{badge.points.toLocaleString()} POINTS REQUIRED</small></div>
                 </article>;
               })}
             </div>
