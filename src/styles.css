@@ -681,3 +681,22 @@ footer{border-color:#ffffff1c;color:#8f9b90}
 .rewards-badge-card:nth-child(6){border-color:#728b4a;box-shadow:inset 0 0 28px rgba(183,227,75,.10),0 0 22px rgba(153,105,233,.12)}
 @keyframes vzUndergroundSmoke{0%{transform:translate(-3%,2%) scale(.96)}100%{transform:translate(3%,-2%) scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.rewards-badge-card:before{animation:none}}
+
+
+/* Stronger visible rarity smoke + unlocked aura (mobile-safe contrast) */
+.rewards-badge-card{background:linear-gradient(115deg,#101714 0%,#0b1112 52%,#11101a 100%)!important;isolation:isolate;position:relative;overflow:hidden}
+.rewards-badge-card:before{z-index:0!important;opacity:1!important;filter:blur(13px)!important;inset:-12%!important;background:radial-gradient(ellipse at 18% 48%,rgba(183,227,75,.34) 0%,rgba(183,227,75,.12) 24%,transparent 53%),radial-gradient(ellipse at 82% 52%,rgba(139,92,246,.30) 0%,rgba(139,92,246,.10) 28%,transparent 58%),radial-gradient(ellipse at 48% 110%,rgba(0,0,0,.9) 0%,transparent 62%)!important}
+.rewards-badge-card:after{z-index:0!important;opacity:.32!important;background:repeating-linear-gradient(128deg,transparent 0 13px,rgba(183,227,75,.07) 14px,transparent 16px 29px)!important}
+.rewards-badge-card>*{position:relative;z-index:2!important}
+.rewards-badge-card.locked{opacity:1!important;filter:none!important;border-color:#52604a!important}
+.rewards-badge-card.locked .rewards-badge-copy{opacity:1!important}
+.rewards-badge-card.unlocked{border-color:#a0c65a!important;box-shadow:inset 0 0 42px rgba(183,227,75,.13),0 0 18px rgba(183,227,75,.18)!important}
+.rewards-badge-card:nth-child(1).unlocked:before{background:radial-gradient(ellipse at 35% 50%,rgba(183,227,75,.42),transparent 58%),radial-gradient(ellipse at 85% 85%,rgba(183,227,75,.15),transparent 45%)!important}
+.rewards-badge-card:nth-child(2):before{background:radial-gradient(ellipse at 22% 50%,rgba(153,119,235,.42),transparent 55%),radial-gradient(ellipse at 78% 48%,rgba(183,227,75,.24),transparent 52%),radial-gradient(ellipse at 50% 110%,#000,transparent 60%)!important}
+.rewards-badge-card:nth-child(2).unlocked{border-color:#a78bfa!important;box-shadow:inset 0 0 44px rgba(167,139,250,.20),0 0 24px rgba(167,139,250,.38),0 0 12px rgba(183,227,75,.22)!important}
+.rewards-badge-card:nth-child(2).unlocked .rewards-badge-emblem{filter:drop-shadow(0 0 8px rgba(167,139,250,.85)) drop-shadow(0 0 17px rgba(167,139,250,.45))!important}
+.rewards-badge-card:nth-child(2).unlocked .rewards-badge-emblem>svg{filter:drop-shadow(0 0 5px #c4a5ff) drop-shadow(0 0 11px #9b75ed)!important}
+.rewards-badge-card:nth-child(3):before{background:radial-gradient(ellipse at 25% 50%,rgba(153,119,235,.34),transparent 55%),radial-gradient(ellipse at 78% 55%,rgba(183,227,75,.20),transparent 52%)!important}
+.rewards-badge-card:nth-child(4):before,.rewards-badge-card:nth-child(5):before{background:radial-gradient(ellipse at 18% 50%,rgba(183,227,75,.34),transparent 54%),radial-gradient(ellipse at 82% 48%,rgba(153,105,233,.43),transparent 56%),radial-gradient(ellipse at 50% 110%,#000,transparent 60%)!important}
+.rewards-badge-card:nth-child(6):before{background:radial-gradient(ellipse at 50% 45%,rgba(183,227,75,.42),transparent 44%),radial-gradient(ellipse at 18% 68%,rgba(153,105,233,.48),transparent 56%),radial-gradient(ellipse at 84% 30%,rgba(183,227,75,.30),transparent 50%)!important}
+.rewards-badge-card:nth-child(6){border-color:#b7e34b!important;box-shadow:inset 0 0 48px rgba(183,227,75,.18),0 0 30px rgba(153,105,233,.30)!important}
