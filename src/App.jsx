@@ -896,7 +896,7 @@ function App() {
               {rewardBadgeCatalog.map((badge) => {
                 const unlocked = currentPoints >= badge.points;
                 return <article className={'rewards-badge-card ' + (unlocked ? 'unlocked' : 'locked')} key={badge.id}>
-                  <div className="rewards-badge-emblem"><BadgeGlyph type={badge.id} /><i>{unlocked ? 'VZ' : '—'}</i></div>
+                  <div className="rewards-badge-emblem"><BadgeGlyph type={badge.id} /><i>{unlocked ? 'VZ' : 'LOCKED'}</i></div>
                   <div className="rewards-badge-copy"><span className="rewards-rarity">{badge.rarity} / {unlocked ? 'UNLOCKED' : 'LOCKED'}</span><h3>{badge.name}</h3><p>{badge.subtitle}</p><small>{badge.points.toLocaleString()} POINTS REQUIRED</small></div>
                 </article>;
               })}
