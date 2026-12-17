@@ -724,7 +724,6 @@ function App() {
             })()}
             {selectedEvent.voucher.instructions && <small>{selectedEvent.voucher.instructions}</small>}
           </div>}
-           {(telegramStatus === 'connected' || emailUser) && <details className="organizer-voucher-tools">
           {(voucherMessage || voucherError) && <p className={voucherError ? 'voucher-feedback error' : 'voucher-feedback'}>{voucherError || voucherMessage}</p>}
           <div className="event-details-meta"><strong><MapPin size={16}/> Location</strong><span>{selectedEvent.place || 'Location not provided'}</span><button type="button" className="location-map-search" onClick={() => openMap(selectedEvent.place, selectedEvent.mapUrl)}>Open in Google Maps ↗</button></div>
           <div className="event-details-meta"><strong>Organizer</strong><span>{selectedEvent.organizerName || 'Organizer'}</span>{selectedEvent.organizerContact && <><span className="event-contact-text">Contact: {selectedEvent.organizerContact}</span>{telegramContactUrl(selectedEvent.organizerContact) && <button type="button" className="telegram-contact-btn" onClick={() => openTelegramContact(selectedEvent.organizerContact)}>Contact on Telegram ↗</button>}</>}</div>
