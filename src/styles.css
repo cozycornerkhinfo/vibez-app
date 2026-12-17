@@ -700,3 +700,27 @@ footer{border-color:#ffffff1c;color:#8f9b90}
 .rewards-badge-card:nth-child(4):before,.rewards-badge-card:nth-child(5):before{background:radial-gradient(ellipse at 18% 50%,rgba(183,227,75,.34),transparent 54%),radial-gradient(ellipse at 82% 48%,rgba(153,105,233,.43),transparent 56%),radial-gradient(ellipse at 50% 110%,#000,transparent 60%)!important}
 .rewards-badge-card:nth-child(6):before{background:radial-gradient(ellipse at 50% 45%,rgba(183,227,75,.42),transparent 44%),radial-gradient(ellipse at 18% 68%,rgba(153,105,233,.48),transparent 56%),radial-gradient(ellipse at 84% 30%,rgba(183,227,75,.30),transparent 50%)!important}
 .rewards-badge-card:nth-child(6){border-color:#b7e34b!important;box-shadow:inset 0 0 48px rgba(183,227,75,.18),0 0 30px rgba(153,105,233,.30)!important}
+
+
+/* Per-emblem underground atmosphere: effects live around the actual insignia */
+.rewards-badge-card .rewards-badge-emblem{isolation:isolate;overflow:visible;clip-path:none!important;background:transparent!important;border:0!important;filter:none!important}
+.rewards-badge-card .rewards-badge-emblem:before{content:"";position:absolute;inset:0;z-index:0;clip-path:polygon(50% 0,88% 12%,100% 50%,88% 88%,50% 100%,12% 88%,0 50%,12% 12%);background:linear-gradient(145deg,#202a25,#0a1010 70%);border:1px solid rgba(183,227,75,.45);box-shadow:inset 0 0 18px #000}
+.rewards-badge-card .rewards-badge-emblem:after{content:"";position:absolute;inset:-12px;z-index:-1;border-radius:50%;filter:blur(10px);opacity:.9;background:radial-gradient(ellipse,rgba(183,227,75,.38),transparent 68%)}
+.rewards-badge-card .badge-atmosphere{position:absolute;inset:-18px;z-index:0;pointer-events:none;border-radius:50%;filter:blur(12px);opacity:1;background:radial-gradient(ellipse at 25% 55%,rgba(183,227,75,.48),transparent 48%),radial-gradient(ellipse at 78% 35%,rgba(0,0,0,.9),transparent 55%)}
+.rewards-badge-card .rewards-badge-emblem>svg{z-index:2;position:relative;width:43px;height:43px;color:#d1f36f;filter:drop-shadow(0 0 7px #b7e34b88)!important}
+.rewards-badge-card .rewards-badge-emblem>i{z-index:3;position:absolute;bottom:8px;color:#e4f3ce!important;font-size:6px!important;letter-spacing:2px!important}
+.rewards-badge-card.locked{opacity:1!important;filter:none!important}
+.rewards-badge-card.locked .rewards-badge-copy{opacity:1!important}
+.rewards-badge-card.locked .rewards-badge-emblem>svg{opacity:.82!important;filter:drop-shadow(0 0 5px currentColor)!important}
+.rewards-badge-card.badge-night-scout .badge-atmosphere{background:radial-gradient(ellipse at 25% 55%,rgba(158,111,255,.68),transparent 52%),radial-gradient(ellipse at 75% 35%,rgba(183,227,75,.25),transparent 48%),radial-gradient(ellipse at 50% 90%,#000,transparent 60%)}
+.rewards-badge-card.badge-night-scout .rewards-badge-emblem:before{border:1px solid rgba(177,137,255,.75);box-shadow:inset 0 0 18px #080610,0 0 12px rgba(157,107,255,.35)}
+.rewards-badge-card.badge-night-scout .rewards-badge-emblem>svg{color:#d0b5ff!important;filter:drop-shadow(0 0 6px #b78cff) drop-shadow(0 0 13px #8756db)!important}
+.rewards-badge-card.badge-night-scout.unlocked .badge-atmosphere{opacity:1;filter:blur(10px);background:radial-gradient(ellipse at 25% 50%,rgba(164,112,255,.82),transparent 55%),radial-gradient(ellipse at 78% 38%,rgba(183,227,75,.42),transparent 48%),radial-gradient(ellipse at 50% 90%,#000,transparent 58%)}
+.rewards-badge-card.badge-night-scout.unlocked .rewards-badge-emblem:before{box-shadow:inset 0 0 18px #080610,0 0 16px rgba(157,107,255,.65),0 0 28px rgba(157,107,255,.32)}
+.rewards-badge-card.badge-event-architect .badge-atmosphere{background:radial-gradient(ellipse at 28% 50%,rgba(157,107,255,.48),transparent 50%),radial-gradient(ellipse at 78% 42%,rgba(183,227,75,.24),transparent 48%)}
+.rewards-badge-card.badge-crowd-signal .badge-atmosphere,.rewards-badge-card.badge-city-pulse .badge-atmosphere{background:radial-gradient(ellipse at 22% 50%,rgba(183,227,75,.54),transparent 52%),radial-gradient(ellipse at 78% 40%,rgba(157,107,255,.62),transparent 54%)}
+.rewards-badge-card.badge-underground-icon .badge-atmosphere{filter:blur(14px);background:radial-gradient(ellipse at 50% 45%,rgba(183,227,75,.72),transparent 48%),radial-gradient(ellipse at 20% 68%,rgba(157,107,255,.7),transparent 52%),radial-gradient(ellipse at 85% 28%,rgba(183,227,75,.42),transparent 48%)}
+.rewards-badge-card.badge-underground-icon .rewards-badge-emblem:before{box-shadow:inset 0 0 22px #050808,0 0 20px rgba(183,227,75,.5),0 0 30px rgba(157,107,255,.35)}
+@keyframes badgeSmokeFloat{0%{transform:scale(.94) translateY(2px);opacity:.78}100%{transform:scale(1.12) translateY(-3px);opacity:1}}
+.rewards-badge-card .badge-atmosphere{animation:badgeSmokeFloat 5s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.rewards-badge-card .badge-atmosphere{animation:none}}
