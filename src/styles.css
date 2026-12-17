@@ -635,3 +635,30 @@ footer{border-color:#ffffff1c;color:#8f9b90}
   .city-picker{max-width:76px;font-size:9px}
   .top-actions{gap:6px}
 }
+
+
+/* VIBEZ underground rarity atmosphere — keep original badge glyphs intact */
+.rewards-badge-card{isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#111719 0%,#0b1012 58%,#090d0f 100%);transition:border-color .25s,box-shadow .25s,transform .25s}
+.rewards-badge-card:before{content:"";position:absolute;inset:-38%;z-index:-1;pointer-events:none;opacity:.72;background:radial-gradient(ellipse at 24% 55%,#b7e34b18 0,transparent 35%),radial-gradient(ellipse at 72% 38%,#8b5cf625 0,transparent 34%),radial-gradient(ellipse at 50% 100%,#000 0,transparent 55%);filter:blur(17px);animation:vzSmokeDrift 11s ease-in-out infinite alternate}
+.rewards-badge-card:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(115deg,transparent 0 18px,#d7f5d008 19px 20px,transparent 21px 37px);mix-blend-mode:screen}
+.rewards-badge-card.unlocked{border-color:#627b3e;box-shadow:inset 0 0 34px #b7e34b0c,0 0 22px #b7e34b0b}
+.rewards-badge-card.locked{opacity:1;filter:none;border-color:#303b38}
+.rewards-badge-card.locked .rewards-badge-copy{opacity:.82}
+.rewards-badge-card.locked .rewards-badge-emblem{filter:drop-shadow(0 0 10px #000);background:radial-gradient(ellipse at 50% 40%,#202a27 0,#101719 66%,#090d0f 100%);border-color:#465348}
+.rewards-badge-card.locked .rewards-badge-emblem>svg{opacity:.88;filter:drop-shadow(0 0 5px currentColor)}
+.rewards-badge-card.locked .rewards-badge-emblem>i{color:#c3d1c2!important}
+.rewards-badge-card:nth-child(1) .rewards-badge-emblem{box-shadow:0 0 18px #b7e34b20}
+.rewards-badge-card:nth-child(2):before,.rewards-badge-card:nth-child(3):before{background:radial-gradient(ellipse at 28% 55%,#a78bfa28 0,transparent 39%),radial-gradient(ellipse at 75% 38%,#b7e34b14 0,transparent 35%)}
+.rewards-badge-card:nth-child(2) .rewards-badge-emblem,.rewards-badge-card:nth-child(3) .rewards-badge-emblem{box-shadow:0 0 22px #9b75ed22,inset 0 0 18px #a78bfa13}
+.rewards-badge-card:nth-child(4):before,.rewards-badge-card:nth-child(5):before{opacity:.95;background:radial-gradient(ellipse at 25% 55%,#b7e34b24 0,transparent 40%),radial-gradient(ellipse at 76% 40%,#9b69e936 0,transparent 40%),radial-gradient(ellipse at 50% 100%,#000 0,transparent 55%)}
+.rewards-badge-card:nth-child(4) .rewards-badge-emblem,.rewards-badge-card:nth-child(5) .rewards-badge-emblem{box-shadow:0 0 25px #a477f02b,0 0 18px #b7e34b18,inset 0 0 22px #a477f018}
+.rewards-badge-card:nth-child(6):before{opacity:1;background:radial-gradient(ellipse at 50% 50%,#b7e34b2b 0,transparent 34%),radial-gradient(ellipse at 25% 65%,#9b69e94a 0,transparent 42%),radial-gradient(ellipse at 80% 30%,#b7e34b20 0,transparent 38%)}
+.rewards-badge-card:nth-child(6) .rewards-badge-emblem{border-color:#a9c76a;box-shadow:0 0 30px #a477f044,0 0 28px #b7e34b22,inset 0 0 24px #9b69e928}
+.rewards-badge-card:nth-child(6) .rewards-badge-emblem>svg{filter:drop-shadow(0 0 7px #b7e34b88) drop-shadow(0 0 10px #9b69e988)}
+.rewards-badge-emblem{overflow:visible}
+.rewards-badge-emblem:before{box-shadow:inset 0 0 14px #0009,0 0 13px #b7e34b12}
+.rewards-badge-card.locked .rewards-badge-emblem:after{border-color:#b7e34b48;opacity:.9}
+.rewards-badge-card:nth-child(2).locked .rewards-badge-emblem:after,.rewards-badge-card:nth-child(3).locked .rewards-badge-emblem:after{border-color:#a78bfa88}
+.rewards-badge-card:nth-child(4).locked .rewards-badge-emblem:after,.rewards-badge-card:nth-child(5).locked .rewards-badge-emblem:after,.rewards-badge-card:nth-child(6).locked .rewards-badge-emblem:after{border-color:#b7e34b99}
+@keyframes vzSmokeDrift{0%{transform:translate3d(-2%,2%,0) scale(.98);filter:blur(17px)}100%{transform:translate3d(3%,-2%,0) scale(1.06);filter:blur(23px)}}
+@media(prefers-reduced-motion:reduce){.rewards-badge-card:before{animation:none}}
